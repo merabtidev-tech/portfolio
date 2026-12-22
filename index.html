@@ -115,6 +115,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     html.no-js, html.reduced { scroll-behavior: smooth; }
+    html, body { overflow-x: clip; }
     body {
       background: var(--bg-dark);
       color: var(--paper);
@@ -251,6 +252,7 @@
       /* White + "difference" = always the opposite of what's underneath:
          white on dark, black on light, dark over lime buttons */
       mix-blend-mode: difference;
+      -webkit-mix-blend-mode: difference;
     }
     .cursor-dot > i, .cursor-ring > .cursor-ring-inner { opacity: 0; }
     .cursor.is-visible .cursor-dot > i, .cursor.is-visible .cursor-ring > .cursor-ring-inner { opacity: 1; }
@@ -287,14 +289,28 @@
       display: flex; align-items: center; justify-content: space-between; gap: 1rem;
       padding: 1rem var(--pad);
       color: var(--paper);
-      transition: transform .7s var(--ease-out), color .4s;
+      transition: transform .7s var(--ease-out), color .4s, background-color .35s ease;
+      pointer-events: none;
+      isolation: isolate;
+    }
+    .nav::before {
+      content: "";
+      position: absolute; inset: 0; z-index: -1;
+      background: rgba(16, 24, 19, .78);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      transition: opacity .35s ease;
       pointer-events: none;
     }
+    .nav.is-scrolled::before { opacity: 1; }
     html[data-theme="light"] .nav { color: var(--ink); }
+    html[data-theme="light"] .nav::before { background: rgba(236, 238, 230, .82); }
+    html.menu-open .nav::before { opacity: 0; }
     .nav > * { pointer-events: auto; }
     .nav.is-hidden { transform: translateY(-120%); }
     html.js .nav { opacity: 0; }
-    html.menu-open .nav { color: var(--ink); transform: none; }
+    html.menu-open .nav { color: var(--ink); transform: none; background: transparent; }
     .logo { display: inline-flex; align-items: center; gap: .8rem; min-height: 44px; }
     .logo-mark {
       display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
@@ -359,7 +375,7 @@
     /* =====================================================================
        SECTIONS (shared)
        ===================================================================== */
-    .section { position: relative; padding: var(--pt, var(--space-section)) var(--pad) var(--pb, var(--space-section)); }
+    .section { position: relative; padding: var(--pt, var(--space-section)) var(--pad) var(--pb, var(--space-section)); scroll-margin-top: var(--header-height, 96px); }
     [data-bg="dark"] { background: var(--bg-dark); color: var(--paper); }
     [data-bg="light"] { background: var(--bg-light); color: var(--ink); }
 
@@ -377,6 +393,7 @@
     .is-stacked[data-bg="dark"] > .panel-inner { background: var(--bg-dark); }
     .is-stacked[data-bg="light"] > .panel-inner { background: var(--bg-light); }
     .panel-shade { position: absolute; inset: 0; z-index: 30; background: #000; opacity: 0; pointer-events: none; border-radius: inherit; }
+    html.js .learning.is-stacked > .panel-inner { overflow: visible; }
     .section .marquee-wrap { margin-inline: calc(var(--pad) * -1); }
     .about .marquee-wrap { margin-top: clamp(3rem, 5vw, 4.5rem); margin-bottom: calc(var(--space-section) * -.6); }
     .contact .marquee-wrap { margin-top: calc(var(--space-section) * -.6); margin-bottom: clamp(2rem, 5vw, 4rem); }
@@ -585,7 +602,7 @@
       border-radius: var(--radius); background: var(--card-light); color: var(--ink);
       border: 1px solid rgba(16, 24, 19, .1);
     }
-    .card-media { position: relative; height: clamp(180px, 26vh, 280px); overflow: hidden; background: var(--bg-dark); flex: none; }
+    .card-media { position: relative; height: clamp(140px, 22vh, 220px); overflow: hidden; background: var(--bg-dark); flex: none; }
     /* Placeholder art — replace .card-art with <img src="..." alt="..."> for a real screenshot */
     .card-art {
       position: absolute; inset: 0; display: grid; place-items: center;
@@ -605,32 +622,34 @@
       line-height: 1; color: transparent; -webkit-text-stroke: 1px rgba(236,238,230,.45);
     }
     .card:hover .card-art { transform: scale(1.05); }
-    .card-body { display: flex; flex-direction: column; gap: .9rem; padding: clamp(1.25rem, 2vw, 1.75rem); flex: 1; }
+    .card-body { display: flex; flex-direction: column; gap: clamp(.55rem, 1.2vh, .85rem); padding: clamp(1rem, 1.6vw, 1.5rem); flex: 1; min-height: 0; overflow-y: auto; }
     .card-head { display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; opacity: .7; }
-    .card h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(1.7rem, 2.3vw, 2.5rem); line-height: 1; letter-spacing: -.005em; }
-    .card p { font-size: .95rem; line-height: 1.55; }
+    .card h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(1.55rem, 2.1vw, 2.35rem); line-height: 1; letter-spacing: -.005em; min-height: 2em; }
+    .card p { font-size: clamp(.88rem, .84rem + .2vw, .95rem); line-height: 1.5; }
     .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
     .tag { font-family: var(--font-mono); font-size: .7rem; padding: .35rem .7rem; border-radius: 999px; background: var(--ink); color: var(--paper); }
     .roles { display: grid; gap: .3rem; font-size: .88rem; line-height: 1.45; }
     .roles-title { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; opacity: .6; }
     .roles li { display: flex; gap: .55rem; }
     .roles li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: .5em; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--accent); }
-    .card-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; padding-top: .4rem; }
+    .card-footer { margin-top: auto; display: flex; flex-direction: column; gap: .65rem; padding-top: .25rem; }
+    .card-footer > div { display: grid; gap: .35rem; }
+    .card-links { display: flex; flex-wrap: wrap; gap: .5rem; }
     .card-links .btn:hover { background: var(--ink); color: var(--accent); border-color: var(--ink); }
 
     .card--more { background: var(--accent); border-color: var(--accent); justify-content: space-between; padding: clamp(1.5rem, 2.5vw, 2.25rem); min-height: 360px; }
-    .card--more h3 { font-size: clamp(3rem, 5vw, 5.4rem); line-height: .9; }
+    .card--more h3 { font-size: clamp(3rem, 5vw, 5.4rem); line-height: .9; min-height: 0; }
     .card--more p { font-size: 1rem; max-width: 30ch; }
 
     @media (min-width: 900px) {
       .work-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .work-intro { grid-column: 1 / -1; }
       /* Pinned horizontal scroll only when JS added .work--scroll (4+ projects) */
-      html.js .work--scroll, html.js .work--scroll > .panel-inner { --pt: 0px; --pb: 0px; height: 100vh; display: flex; align-items: center; overflow: hidden; }
-      html.js .work--scroll .work-track { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 2rem; width: max-content; padding: 4.5rem var(--pad) 0; will-change: transform; }
-      html.js .work--scroll .work-intro { flex: none; width: clamp(340px, 30vw, 520px); margin: 0 2rem 0 0; display: flex; flex-direction: column; justify-content: center; }
+      html.js .work--scroll, html.js .work--scroll > .panel-inner { --pt: 0px; --pb: 0px; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; }
+      html.js .work--scroll .work-track { display: flex; flex-wrap: nowrap; align-items: stretch; gap: clamp(1.25rem, 2vw, 2rem); width: max-content; padding: clamp(2.5rem, 5vh, 4.5rem) var(--pad) clamp(1rem, 2vh, 1.5rem); padding-right: clamp(1.25rem, 4vw, 3.5rem); will-change: transform; }
+      html.js .work--scroll .work-intro { flex: none; width: clamp(320px, 28vw, 480px); margin: 0 clamp(1rem, 2vw, 2rem) 0 0; display: flex; flex-direction: column; justify-content: center; }
       html.js .work--scroll .work-hint { display: inline-flex; }
-      html.js .work--scroll .card { flex: none; width: clamp(380px, 33vw, 540px); }
+      html.js .work--scroll .card { flex: none; width: clamp(340px, 32vw, 520px); height: min(calc(100% - clamp(2rem, 4vh, 3rem)), 760px); }
     }
 
     /* =====================================================================
@@ -638,24 +657,23 @@
        ===================================================================== */
     .learning { --pt: clamp(4rem, 8vw, 7rem); }
     .learn-list { margin-top: clamp(2.5rem, 5vw, 4rem); }
-    .learn-row { border-top: 1px solid rgba(236, 238, 230, .14); }
+    .learn-row { position: relative; border-top: 1px solid rgba(236, 238, 230, .14); }
     .learn-row:last-child { border-bottom: 1px solid rgba(236, 238, 230, .14); }
     .learn-toggle {
       width: 100%; padding: 1.5rem 0; background: none; border: 0; color: inherit; text-align: left; cursor: pointer;
       display: grid; grid-template-columns: auto auto minmax(0, 1.2fr) minmax(0, 1fr) auto auto; gap: .5rem 1.25rem; align-items: center;
       font: inherit;
     }
+    .learn-toggle .pulse { justify-self: center; }
     .exp-id { font-size: .72rem; letter-spacing: .08em; opacity: .6; }
     .learn-row h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(1.6rem, 3vw, 2.8rem); line-height: 1; }
     .learn-q { opacity: .75; font-size: .98rem; line-height: 1.45; }
     .learn-status { color: var(--accent); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
-    .exp-more { font-family: var(--font-mono); font-size: .7rem; opacity: .55; transition: transform .4s var(--ease-out), opacity .3s; }
+    .exp-more { display: inline-block; font-family: var(--font-mono); font-size: .7rem; opacity: .55; transition: transform .4s var(--ease-out), opacity .3s, color .3s; transform-origin: center; }
     .learn-row:hover .exp-more, .learn-toggle:focus-visible .exp-more { opacity: 1; }
     .learn-row.is-open .exp-more { transform: rotate(45deg); opacity: 1; color: var(--accent); }
-    .exp-details {
-      display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease-out);
-    }
-    .learn-row:hover .exp-details, .learn-row:focus-within .exp-details, .learn-row.is-open .exp-details { grid-template-rows: 1fr; }
+    .exp-details { overflow: hidden; height: 0; }
+    html:not(.js) .exp-details { height: auto; overflow: visible; }
     .exp-details-inner { overflow: hidden; }
     .exp-grid {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem;
@@ -677,9 +695,9 @@
        ===================================================================== */
     .work-cards { display: contents; }
     .noscript-projects { display: grid; gap: .6rem; }
-    .case { display: grid; gap: .75rem; }
+    .case { display: grid; gap: clamp(.45rem, 1vh, .75rem); }
     .case dt { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; opacity: .72; margin-bottom: .2rem; }
-    .case dd { font-size: .93rem; line-height: 1.5; }
+    .case dd { font-size: clamp(.84rem, .8rem + .2vw, .93rem); line-height: 1.45; }
     .card--stats { background: var(--bg-dark); color: var(--paper); border-color: var(--bg-dark); padding: clamp(1.5rem, 2.5vw, 2.25rem); justify-content: space-between; gap: 1.5rem; min-height: 340px; }
     .card .stats-num { font-family: var(--font-display); color: var(--accent); font-size: clamp(4.5rem, 9vw, 8rem); line-height: .85; letter-spacing: -.02em; }
     .card--stats h3 { color: var(--paper); }
@@ -982,12 +1000,9 @@
           <a href="#" class="btn btn--ghost btn--sm" data-link="github" target="_blank" rel="noopener" data-cursor="Open" data-magnetic hidden>
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.91c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span class="roll"><span class="roll-inner" data-text="GitHub">GitHub</span></span>
           </a>
-          <!-- Always visible, so the hero has a call to action even before the links/CV exist -->
+          <!-- Always visible, so the hero has a call to action even before the links exist -->
           <a href="#contact" class="btn btn--accent btn--sm" data-cursor="Open" data-magnetic>
             <span class="roll"><span class="roll-inner" data-text="Contact me">Contact me</span></span>
-          </a>
-          <a href="cv.pdf" class="btn btn--ghost btn--sm" download="Yasser-Merabti-CV.pdf" data-cursor="Open" data-magnetic>
-            <span class="roll"><span class="roll-inner" data-text="Download CV">Download CV</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
           </a>
         </div>
         </div>
@@ -1433,9 +1448,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>
           <span class="roll"><span class="roll-inner" data-text="Copy email">Copy email</span></span>
         </button>
-        <a href="cv.pdf" class="btn btn--ghost" download="Yasser-Merabti-CV.pdf" data-cursor="Open" data-magnetic>
-          <span class="roll"><span class="roll-inner" data-text="Download CV">Download CV</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
-        </a>
         <a href="mailto:merabtidev@gmail.com" class="btn btn--ghost" data-cursor="Open" data-magnetic>
           <span class="roll"><span class="roll-inner" data-text="Send an email">Send an email</span></span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
@@ -1613,13 +1625,75 @@
     });
 
     /* =====================================================================
-       THE LAB — expand experiment details on click/tap
+       THE LAB — accordion (GSAP height, one open, a11y, ScrollTrigger refresh)
        ===================================================================== */
-    $$('.learn-toggle').forEach((btn) => {
+    const labButtons = $$('.learn-toggle');
+    const setLabPanel = (btn, open, immediate = false) => {
+      const row = btn.closest('.learn-row');
+      const panel = row.querySelector('.exp-details');
+      if (!panel) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      row.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (HAS_GSAP) gsap.killTweensOf(panel);
+
+      const finish = () => {
+        panel.style.overflow = open ? 'visible' : 'hidden';
+        if (open) panel.style.height = 'auto';
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+        if (open) {
+          const navH = parseFloat(getComputedStyle(root).getPropertyValue('--header-height')) || 96;
+          const r = row.getBoundingClientRect();
+          if (r.top < navH + 12) {
+            const y = window.scrollY + r.top - navH - 16;
+            if (lenis) lenis.scrollTo(y, { duration: 0.45 }); else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+          }
+        }
+      };
+
+      if (immediate || reduce || !HAS_GSAP) {
+        panel.style.height = open ? 'auto' : '0px';
+        panel.style.overflow = open ? 'visible' : 'hidden';
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+        return;
+      }
+
+      panel.style.overflow = 'hidden';
+      if (open) {
+        gsap.fromTo(panel, { height: 0 }, {
+          height: 'auto', duration: 0.5, ease: 'power3.out',
+          onUpdate: () => { if (window.ScrollTrigger) ScrollTrigger.update(); },
+          onComplete: finish
+        });
+      } else {
+        gsap.fromTo(panel, { height: panel.offsetHeight }, {
+          height: 0, duration: 0.4, ease: 'power3.inOut',
+          onUpdate: () => { if (window.ScrollTrigger) ScrollTrigger.update(); },
+          onComplete: finish
+        });
+      }
+    };
+
+    labButtons.forEach((btn, i) => {
+      const row = btn.closest('.learn-row');
+      const panel = row && row.querySelector('.exp-details');
+      const id = panel && panel.id ? panel.id : `exp-panel-${i + 1}`;
+      if (panel) panel.id = id;
+      btn.setAttribute('aria-controls', id);
+      if (panel) {
+        panel.style.overflow = 'hidden';
+        panel.style.height = '0px';
+      }
       btn.addEventListener('click', () => {
-        const row = btn.closest('.learn-row');
-        const open = row.classList.toggle('is-open');
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        labButtons.forEach((other) => { if (other !== btn) setLabPanel(other, false); });
+        setLabPanel(btn, open);
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          btn.click();
+        }
       });
     });
 
@@ -1639,20 +1713,6 @@
     }
 
     /* =====================================================================
-       CV BUTTONS — hidden if cv.pdf is missing (checked over http/https only;
-       when opened as a local file the buttons simply stay visible)
-       ===================================================================== */
-    if (location.protocol.startsWith('http') && window.fetch) {
-      fetch('cv.pdf', { method: 'HEAD', cache: 'no-store' })
-        .then((res) => {
-          if (res.ok) return;
-          $$('a[href="cv.pdf"]').forEach((a) => { (a.closest('.mag') || a).hidden = true; });
-          if (window.ScrollTrigger) ScrollTrigger.refresh();
-        })
-        .catch(() => { /* offline: leave the buttons */ });
-    }
-
-    /* =====================================================================
        PROJECTS (rendered from the PROJECTS array)
        ===================================================================== */
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1665,6 +1725,7 @@
       const num = String(i + 1).padStart(2, '0');
       const initials = p.initials || p.title.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
       const links = linkBtn(p.github, 'GitHub') + linkBtn(p.demo, 'Live demo');
+      const techTags = (p.tech || []).map((t) => `<li class="tag">${esc(t)}</li>`).join('');
       // A real screenshot when the project has one, otherwise the placeholder art
       const art = p.image
         ? `<div class="card-art">
@@ -1676,8 +1737,8 @@
               ${p.snippet ? `<span class="card-snippet">${esc(p.snippet)}</span>` : ''}
             </div>`;
       return `
-        <article class="card" data-cursor="View" data-reveal>
-          <div class="card-media">
+        <article class="card" data-reveal>
+          <div class="card-media" data-cursor="View">
             ${art}
           </div>
           <div class="card-body">
@@ -1686,10 +1747,12 @@
             <dl class="case">
               <div><dt>Problem</dt><dd>${esc(p.problem)}</dd></div>
               <div><dt>What I built</dt><dd>${esc(p.built)}</dd></div>
-              <div><dt>Tech</dt><dd><ul class="tags" aria-label="Technologies">${(p.tech || []).map((t) => `<li class="tag">${esc(t)}</li>`).join('')}</ul></dd></div>
               <div><dt>What I learned</dt><dd>${esc(p.learned)}</dd></div>
             </dl>
-            ${links ? `<div class="card-links">${links}</div>` : ''}
+            <div class="card-footer">
+              <div><p class="roles-title">Tech</p><ul class="tags" aria-label="Technologies">${techTags}</ul></div>
+              ${links ? `<div class="card-links">${links}</div>` : ''}
+            </div>
           </div>
         </article>`;
     }
@@ -1817,6 +1880,13 @@
     const progressBar = $('.progress');
     const nav = $('.nav');
     let navY = window.scrollY;
+    const syncHeader = () => {
+      if (!nav) return;
+      const h = Math.ceil(nav.getBoundingClientRect().height);
+      root.style.setProperty('--header-height', `${h}px`);
+      nav.classList.toggle('is-scrolled', window.scrollY > 24);
+    };
+    window.addEventListener('resize', syncHeader);
     function onScrollUI() {
       const y = window.scrollY;
       const max = root.scrollHeight - window.innerHeight;
@@ -1826,6 +1896,7 @@
         else if (y < navY - 3 || y <= 140) nav.classList.remove('is-hidden');
       }
       navY = y;
+      syncHeader();
     }
     window.addEventListener('scroll', onScrollUI, { passive: true });
     nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
@@ -2021,9 +2092,11 @@
       if (!cursorOn || flashTimer) return;
       const el = target && target.closest ? target : null;
       const labelled = el ? el.closest('[data-cursor]') : null;
+      const inCardBody = !!(el && el.closest('.card-body'));
+      const labelTarget = inCardBody && labelled && labelled.classList.contains('card-media') ? null : labelled;
       hoverInteractive = !!(el && el.closest(INTERACTIVE));
       cursor.classList.toggle('is-hover', hoverInteractive);
-      setCursorLabel(labelled ? labelled.dataset.cursor : '');
+      setCursorLabel(labelTarget ? labelTarget.dataset.cursor : '');
     }
     document.addEventListener('mouseover', (e) => {
       if (cursorOn && mouse.seen) cursor.classList.add('is-visible');
@@ -2373,10 +2446,19 @@
           // Projects in horizontal mode (4+ projects, desktop): its own pin
           if (desktop && panel.classList.contains('work--scroll')) {
             const track = $('.work-track', panel);
-            const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+            const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
             gsap.to(track, {
-              x: () => -distance(), ease: 'none',
-              scrollTrigger: { trigger: panel, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true }
+              x: () => -getDistance(),
+              ease: 'none',
+              scrollTrigger: {
+                trigger: panel,
+                pin: true,
+                scrub: 1,
+                start: 'top top',
+                end: () => '+=' + getDistance(),
+                invalidateOnRefresh: true,
+                anticipatePin: 1
+              }
             });
             return;
           }
@@ -2476,9 +2558,15 @@
       const heroChars = $$('.hero-name .split').flatMap(splitChars);
       gsap.set(heroChars, { yPercent: 110 });
       initScrollAnimations();
+      const refreshWork = () => ScrollTrigger.refresh();
       ScrollTrigger.refresh(); // project cards are rendered + panels wrapped
       fontsReady().then(() => { placeCode(); ScrollTrigger.refresh(); });
       window.addEventListener('load', () => ScrollTrigger.refresh());
+      $$('.work-track img').forEach((img) => {
+        if (img.complete) return;
+        img.addEventListener('load', refreshWork, { once: true });
+        img.addEventListener('error', refreshWork, { once: true });
+      });
 
       if (lenis) { lenis.stop(); lenis.scrollTo(0, { immediate: true, force: true }); }
       window.scrollTo(0, 0);
