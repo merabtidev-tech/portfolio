@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+  <!--
+    SECURITY: Content Security Policy
+    - Scripts only from this site (no inline scripts at all)
+    - Network requests only to the Have I Been Pwned range API
+    - No frames, no forms posting anywhere, no plugins
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.pwnedpasswords.com; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+
+  <title>Password Check | Yasser Merabti</title>
+  <meta name="description" content="Check how strong a password is and whether it appeared in a data breach, privately in your browser using k-anonymity. Built by Yasser Merabti." />
+  <meta name="author" content="Yasser Merabti" />
+  <meta name="theme-color" content="#101813" />
+  <link rel="canonical" href="https://merabtidev-tech.github.io/portfolio/password-check/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Password Check | Yasser Merabti" />
+  <meta property="og:description" content="How strong is your password, and has it leaked? Checked privately in your browser." />
+  <meta property="og:url" content="https://merabtidev-tech.github.io/portfolio/password-check/" />
+  <meta property="og:image" content="https://merabtidev-tech.github.io/portfolio/og-image.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101813'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Impact,Arial Black,sans-serif' font-size='30' fill='%23D4FF3A'%3EYM%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to the tool</a>
+
+  <header class="top">
+    <a class="back" href="../"><span class="logo-mark" aria-hidden="true">YM</span><span>Yasser Merabti — Portfolio</span></a>
+    <span class="mono tag">Security · Web tool</span>
+  </header>
+
+  <main id="main">
+    <section class="intro">
+      <h1 class="title"><span>Password</span><span class="o">Check</span></h1>
+      <p class="lead">How strong is your password, and has it already leaked? Everything is checked <strong>privately in your browser</strong>. Your password never leaves this page.</p>
+    </section>
+
+    <!-- ============================== TOOL ============================== -->
+    <section class="tool" aria-labelledby="tool-title">
+      <h2 id="tool-title" class="sr-only">Check a password</h2>
+
+      <div class="field">
+        <label for="pw" class="mono">Password</label>
+        <div class="input-row">
+          <input id="pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                 placeholder="Type a password to test" aria-describedby="verdict" />
+          <button id="toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Show password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Strength meter -->
+      <div class="meter" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <p id="verdict" class="verdict" aria-live="polite">Start typing to see an estimate.</p>
+
+      <dl class="times">
+        <div><dt class="mono">Fast offline attack</dt><dd id="t-offline">—</dd><span class="mono hint">10 billion guesses / second</span></div>
+        <div><dt class="mono">Online attack</dt><dd id="t-online">—</dd><span class="mono hint">10 guesses / second, rate-limited</span></div>
+        <div><dt class="mono">Estimated entropy</dt><dd id="t-bits">—</dd><span class="mono hint">bits, after removing patterns</span></div>
+      </dl>
+
+      <ul class="checks" id="checks" aria-label="Checks">
+        <li data-check="length">At least 12 characters</li>
+        <li data-check="case">Upper and lower case letters</li>
+        <li data-check="digit">At least one number</li>
+        <li data-check="symbol">At least one symbol</li>
+        <li data-check="patterns">No common words, keyboard patterns or dates</li>
+        <li data-check="breach" class="pending">Not found in known data breaches <span class="mono">(not checked yet)</span></li>
+      </ul>
+      <p class="found-patterns mono" id="patterns" hidden></p>
+
+      <div class="actions">
+        <button id="check" class="btn btn--accent" type="button" disabled>Check data breaches</button>
+        <button id="generate" class="btn" type="button">Generate a passphrase</button>
+      </div>
+
+      <!-- Breach result -->
+      <div class="breach" id="breach" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <!-- ============================== HOW IT STAYS PRIVATE ============================== -->
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title" class="h2">How your password stays private</h2>
+      <ol class="steps">
+        <li>
+          <span class="mono step-n">01</span>
+          <div><h3>Hash it in the browser</h3><p>Your password is turned into a SHA-1 hash using the browser's built-in Web Crypto API. Nothing has been sent yet.</p>
+            <p class="mono live" id="s-hash">Hash: —</p></div>
+        </li>
+        <li>
+          <span class="mono step-n">02</span>
+          <div><h3>Send only 5 characters</h3><p>Only the first 5 characters of the hash go to the Have I Been Pwned API. About a million different passwords share any 5-character prefix, so the service can't tell which one is yours. This is called <em>k-anonymity</em>.</p>
+            <p class="mono live" id="s-sent">Sent: —</p></div>
+        </li>
+        <li>
+          <span class="mono step-n">03</span>
+          <div><h3>Compare on your device</h3><p>The API returns hundreds of hash endings for that prefix (padded with fake entries so even the response size reveals nothing). This page looks for yours locally.</p>
+            <p class="mono live" id="s-kept">Kept on your device: —</p></div>
+        </li>
+      </ol>
+      <ul class="promises">
+        <li>No storage, cookies or analytics</li>
+        <li>A Content Security Policy blocks every connection except the breach API</li>
+        <li>Open source: <a href="https://github.com/merabtidev-tech/portfolio/tree/main/password-check" target="_blank" rel="noopener">read the code</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="mono">Built by Yasser Merabti · Breach data: <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noopener">Have I Been Pwned</a></p>
+    <p class="mono note">Strength is an estimate. Never type a password you actually use on a site you don't trust — including this one.</p>
+  </footer>
+
+  <noscript><p class="noscript">This tool needs JavaScript to run the checks in your browser.</p></noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>
