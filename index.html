@@ -223,20 +223,12 @@
       padding: calc(var(--pad) * .8) var(--pad);
     }
     .loader-row { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); }
-    .loader-main { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
-    .loader-word {
-      font-family: var(--font-display); text-transform: uppercase; line-height: .9;
-      font-size: clamp(2.2rem, 6vw, 6rem); letter-spacing: -.01em;
+    /* The name is written stroke by stroke (paths in the loader markup) */
+    .loader-sig { width: min(82vw, 860px); margin: auto; overflow: visible; }
+    .loader-sig path {
+      fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0;
     }
-    .loader-word em { font-style: normal; color: var(--accent); }
-    .loader-count {
-      font-family: var(--font-display); color: var(--accent); line-height: .8;
-      font-size: clamp(6rem, 26vw, 26rem); font-variant-numeric: tabular-nums; letter-spacing: -.02em;
-      overflow: hidden; display: block;
-    }
-    .loader-count span { display: block; }
-    .loader-bar { height: 2px; margin-top: 1.5rem; background: rgba(236, 238, 230, .12); overflow: hidden; }
-    .loader-bar i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
 
     /* =====================================================================
        CUSTOM CURSOR
@@ -538,6 +530,8 @@
     .about-side { grid-column: 1 / span 4; margin-top: clamp(2.5rem, 4.5vw, 4.5rem); align-self: start; display: grid; gap: 2rem; }
     .about-photo { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; background: var(--bg-dark); max-width: 360px; }
     .about-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .about-photo--dots { max-width: 420px; }
+    .about-photo--dots canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .about-facts { align-self: start; }
     .about-facts li { display: grid; gap: .2rem; padding: 1rem 0; border-top: 1px solid var(--hair); }
     .about-facts li:last-child { border-bottom: 1px solid var(--hair); }
@@ -588,14 +582,14 @@
     html.js .chip { opacity: 0; }
 
     /* =====================================================================
-       PROJECTS (default = vertical stack; desktop + JS = pinned horizontal)
+       PROJECTS (default = vertical stack; desktop + JS = curved carousel)
        ===================================================================== */
     .work-track { display: grid; gap: var(--gap); }
     .work-intro { margin-bottom: clamp(1.5rem, 4vw, 3rem); }
     .work-intro .title { font-size: clamp(3.6rem, 7.4vw, 8.4rem); }
     .work-intro .lead { margin-top: 2rem; }
-    .work-hint { display: none; align-items: center; gap: .8rem; margin-top: 2rem; }
-    .work-hint svg { width: 28px; height: 28px; }
+    .slide { display: contents; }
+    .work-nav { display: none; }
 
     .card {
       position: relative; display: flex; flex-direction: column; overflow: hidden;
@@ -644,23 +638,47 @@
     @media (min-width: 900px) {
       .work-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .work-intro { grid-column: 1 / -1; }
-      /* Pinned horizontal scroll only when JS added .work--scroll (4+ projects) */
-      html.js .work--scroll, html.js .work--scroll > .panel-inner { --pt: 0px; --pb: 0px; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; }
-      html.js .work--scroll .work-track { display: flex; flex-wrap: nowrap; align-items: stretch; gap: clamp(1.25rem, 2vw, 2rem); width: max-content; padding: clamp(2.5rem, 5vh, 4.5rem) var(--pad) clamp(1rem, 2vh, 1.5rem); padding-right: clamp(1.25rem, 4vw, 3.5rem); will-change: transform; }
-      html.js .work--scroll .work-intro { flex: none; width: clamp(320px, 28vw, 480px); margin: 0 clamp(1rem, 2vw, 2rem) 0 0; display: flex; flex-direction: column; justify-content: center; }
-      html.js .work--scroll .work-hint { display: inline-flex; }
-      html.js .work--scroll .card { flex: none; width: clamp(340px, 32vw, 520px); height: min(calc(100% - clamp(2rem, 4vh, 3rem)), 760px); }
     }
-    /* Short laptop screens: wider cards and a smaller picture, so whole cards fit in the pinned row */
+    @media (min-width: 900px) {
+      html.js .work--carousel { --pt: clamp(1.5rem, 4.5vh, 4.5rem); --pb: clamp(.9rem, 2.4vh, 3rem); }
+      html.js .work--carousel .work-track { display: block; }
+      html.js .work--carousel .work-intro { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 3rem; margin-bottom: clamp(.9rem, 2.4vh, 2.25rem); }
+      html.js .work--carousel .sec-label { grid-column: 1 / -1; margin-bottom: clamp(.6rem, 1.5vh, 1.25rem); }
+      html.js .work--carousel .title { font-size: clamp(2.6rem, min(6vw, 8.4vh), 6.4rem); }
+      html.js .work--carousel .title .line { display: inline-block; vertical-align: bottom; }
+      html.js .work--carousel .title .line:nth-child(2) { padding-left: .22em; }
+      html.js .work--carousel .lead { max-width: 36ch; margin: 0; font-size: 1rem; }
+      /* All cards share one grid cell; JS places them around the centre one */
+      html.js .work--carousel .work-cards {
+        display: grid; justify-items: center; margin-inline: calc(var(--pad) * -1);
+        cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none;
+      }
+      html.js .work--carousel .slide { grid-area: 1 / 1; display: flex; width: clamp(480px, 41vw, 640px); will-change: transform; }
+      html.js .work--carousel .card { width: 100%; }
+      html.js .work--carousel .card-media { height: 19vh; }
+      html.js .work--carousel .card h3 { min-height: 0; }
+      html.js .work--carousel .card::after { content: ""; position: absolute; inset: 0; background: var(--bg-dark); opacity: var(--shade, 0); pointer-events: none; }
+      html.js .work--carousel .work-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: clamp(.7rem, 1.8vh, 1.75rem); }
+      .work-nav-mid { display: flex; align-items: center; gap: .9rem; }
+      .work-nav .icon-btn { width: 44px; height: 44px; }
+      .work-nav .icon-btn svg { width: 18px; height: 18px; }
+      .work-nav .icon-btn:first-child svg { transform: scaleX(-1); }
+      .work-bars { display: flex; gap: 6px; }
+      .work-bars i { width: 30px; height: 3px; border-radius: 3px; background: var(--ink); opacity: .2; transition: opacity .35s; }
+      .work-bars i.is-on { opacity: 1; }
+      .work-count { text-align: right; }
+    }
+    /* Short laptop screens: wider cards and a smaller picture, so a whole card fits */
     @media (min-width: 900px) and (max-height: 800px) {
-      html.js .work--scroll .card { width: clamp(420px, 38vw, 560px); }
-      html.js .work--scroll .card-media { height: 17vh; }
-      html.js .work--scroll .card-initials { font-size: 10vh; margin-bottom: 1.5rem; } /* clear of the code line */
+      html.js .work--carousel .slide { width: clamp(520px, 48vw, 700px); }
+      html.js .work--carousel .card-media { height: 12.5vh; }
+      html.js .work--carousel .card-initials { font-size: 7.5vh; margin-bottom: 1.4rem; } /* clear of the code line */
+      html.js .work--carousel .sec-label { display: none; }
     }
     @media (min-width: 900px) and (max-height: 700px) {
-      html.js .work--scroll .card { width: clamp(460px, 42vw, 620px); }
-      html.js .work--scroll .card-media { height: 14.5vh; }
-      html.js .work--scroll .card h3 { min-height: 0; }
+      html.js .work--carousel .card-media { height: 10vh; }
+      html.js .work--carousel .card-snippet { display: none; }
+      html.js .work--carousel .card-initials { margin-bottom: 0; }
     }
 
     /* =====================================================================
@@ -840,6 +858,12 @@
        CONTACT
        ===================================================================== */
     .contact { --pb: clamp(4rem, 8vw, 7rem); }
+    /* "Let's talk" drawn with dots: the real text stays in the page (transparent) for screen readers */
+    .title.is-dots { position: relative; font-size: min(22.5vw, 23rem); white-space: nowrap; }
+    .title.is-dots .line { display: inline-block; vertical-align: bottom; }
+    .title.is-dots .line:nth-child(2) { padding-left: .02em; }
+    .title.is-dots .line-inner { color: transparent; }
+    .title.is-dots canvas { position: absolute; pointer-events: none; max-width: none; }
     .contact-headline { margin-top: clamp(3rem, 6vw, 5rem); font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(2rem, 4.4vw, 4.6rem); line-height: .95; max-width: 16ch; }
     .contact-headline em { font-style: normal; color: var(--accent); }
     .contact-text { margin-top: 1.5rem; max-width: 52ch; opacity: .8; }
@@ -926,13 +950,14 @@
   <div class="loader" aria-hidden="true">
     <div class="loader-inner">
       <div class="loader-row mono"><span>Yasser Merabti</span><span>Portfolio — ©2026</span></div>
-      <div>
-        <div class="loader-main">
-          <span class="loader-word">Loading<br /><em>Merabti</em></span>
-          <span class="loader-count"><span>000</span></span>
-        </div>
-        <div class="loader-bar"><i></i></div>
-      </div>
+      <svg class="loader-sig" viewBox="0 0 1326 285">
+        <path pathLength="1" d="M65.6,76C68.7,71.9,78.3,54 83.9,52C89.5,50,97.6,54.8 98.8,64C100,73.2,89.5,95.3 90.8,106C92.1,116.7,97.7,127 106.4,127C115.1,127,129.1,119.8 141.8,106C154.6,92.2,179.4,44 181.4,46C183.4,48,166.2,89.4 153.7,118C141.2,146.6,124.1,188.5 107.8,214C91.5,239.5,70.8,260.9 57.7,268C44.6,275.1,30.4,265.2 30.8,256C31.2,246.8,44.4,226.2 59.8,214C75.2,201.8,101.6,194.2 121.6,184C141.6,173.8,155.4,162.2 177.4,154C199.4,145.8,241.7,140.5 251,136C260.3,131.5,240.2,126.1 232.2,127.6C224.2,129.1,210.6,137.5 203.7,145C196.8,152.5,192.3,164.3 191.9,172C191.5,179.7,196,189 201.6,190C207.2,191,215.8,187.8 225.1,178C234.4,168.2,252.8,134.4 256.2,132.4C259.6,130.4,246.3,156.4 245,166C243.7,175.6,242.5,188.4 248.7,188.8C254.9,189.2,268.5,179.6 281.6,168.4C294.7,157.2,317.4,125.8 325.9,122.8C334.4,119.8,332.6,141.2 331.7,151C330.8,160.8,326.7,174 320.5,180.4C314.3,186.8,295.9,187.4 295.5,188.8C295.1,190.2,308.4,192.3 318.3,188.8C328.2,185.3,340.1,179.6 353.6,168.4C367.1,157.2,389.4,125.8 397.9,122.8C406.4,119.8,404.6,141.2 403.7,151C402.8,160.8,398.7,174 392.5,180.4C386.3,186.8,367.9,187.4 367.5,188.8C367.1,190.2,380.4,192.3 390.3,188.8C400.2,185.3,414.6,172.9 425.6,168.4C436.6,163.9,446.2,167.1 454.8,162.4C463.4,157.7,473.7,146.5 476,140.8C478.3,135.1,473.1,127.6 468.3,128.8C463.5,130,452.3,139.6 447.7,148C443.1,156.4,439.7,170.9 441.1,178C442.5,185.1,447.4,191.6 456,190C464.6,188.4,479.9,179.6 491.6,168.4C503.3,157.2,518.2,129.7 524.8,124C531.4,118.3,525.9,133.4 530.4,134.8C534.9,136.2,549.6,127.6 551.4,132.4C553.2,137.2,542.3,153.4 541,163C539.7,172.6,538.5,187.9 543.9,188.8C549.3,189.7,567.7,171.9 572.6,168.4"/>
+        <path pathLength="1" d="M607.4,196C614.9,184.8,635.8,155.5 651.6,130C667.4,104.5,694,49.1 700.4,46C706.8,42.9,693.5,89.6 689.3,112C685.1,134.4,670.1,178 675.7,178C681.3,178,705.7,134.8 722.3,112C738.9,89.2,767.1,42.6 773.1,43.6C779.1,44.6,761.5,95.6 757.3,118C753.1,140.4,747.6,163.6 748.3,175.6C749,187.6,753.8,190 761.7,188.8C769.6,187.6,784,172.9 794.6,168.4C805.2,163.9,815.2,167.1 823.8,162.4C832.4,157.7,842.7,146.5 845,140.8C847.3,135.1,842.1,127.6 837.3,128.8C832.5,130,821.3,139.6 816.7,148C812.1,156.4,808.7,170.9 810.1,178C811.5,185.1,816.4,191.6 825,190C833.6,188.4,848.9,179.6 860.6,168.4C872.3,157.2,887.2,129.7 893.8,124C900.4,118.3,894.9,133.4 899.4,134.8C903.9,136.2,918.6,127.6 920.4,132.4C922.2,137.2,911.3,153.4 910,163C908.7,172.6,907.5,187.9 912.9,188.8C918.3,189.7,925.6,177.4 941.6,168.4C957.6,159.4,999.1,142.9 1007,136C1014.9,129.1,996.2,126.1 988.2,127.6C980.2,129.1,966.6,137.5 959.7,145C952.8,152.5,948.3,164.3 947.9,172C947.5,179.7,952,189 957.6,190C963.2,191,971.8,187.8 981.1,178C990.4,168.2,1008.8,134.4 1012.2,132.4C1015.6,130.4,1002.3,156.4 1001,166C999.7,175.6,998.5,188.4 1004.7,188.8C1010.9,189.2,1025.1,180.4 1037.6,168.4C1050.1,156.4,1065.1,136.8 1078.3,118C1091.5,99.2,1109.5,72.3 1115.5,58C1121.5,43.7,1117.7,33 1113.4,34C1109.1,35,1098.4,46.7 1090,64C1081.6,81.3,1069.6,116.1 1064,136C1058.4,155.9,1055,171.8 1057.1,181C1059.2,190.2,1069,192.6 1076.4,190C1083.8,187.4,1097.1,174.8 1100.6,166C1104.1,157.2,1092.3,142.5 1097,138.4C1101.7,134.3,1119,145.5 1128.5,142C1138,138.5,1143.7,130.8 1152.7,118C1161.7,105.3,1180.6,63.9 1181.6,67C1182.6,70.1,1164.3,116.6 1158.8,136C1153.3,155.4,1149.2,171.8 1149.5,181C1149.8,190.2,1153.9,192.1 1160.4,190C1166.9,187.9,1177.8,178.6 1187.6,168.4C1197.4,158.2,1214.6,130.4 1218,130C1221.4,129.6,1208.6,156 1207.4,166C1206.2,176,1206.4,186.4 1211.1,188.8C1215.8,191.2,1225,186.3 1234.9,180.4C1244.8,174.5,1263.5,158.5 1269.4,154"/>
+        <path pathLength="1" d="M1129.5,103.6C1135.4,102.6,1149.7,99.8 1164,97.6C1178.3,95.4,1205.4,91.6 1213.9,90.4"/>
+        <path pathLength="1" d="M1237.3,92.8C1238.3,92.2,1242,89.8 1243,89.2"/>
+        <path pathLength="1" d="M1256.6,226C1222,229.5,1124.6,242.7 1053.3,246.4C982,250.1,895.7,249.4 837,247.6C778.3,245.8,702.2,234.6 708.1,235.6C714,236.6,803.4,248.7 871.5,253.6C939.6,258.5,1068.4,262.6 1108.7,264.4"/>
+      </svg>
+      <div class="loader-row mono"><span>Computer Science Student &amp; Developer</span><span>Béchar, Algeria</span></div>
     </div>
   </div>
   <div class="loader-wipe" aria-hidden="true"></div>
@@ -1067,7 +1092,7 @@
         <h2 class="title"><span class="line"><span class="line-inner">About</span></span> <span class="line"><span class="line-inner">Me</span></span></h2>
 
         <div class="about-side">
-        <!-- PHOTO: add photo.jpg (4:5, e.g. 800x1000) next to index.html, then set PHOTO in the script. -->
+        <!-- PORTRAIT: drawn with dots from portrait-dots.webp (144x180, grayscale, black = no dot). Set PORTRAIT in the script. -->
         <figure class="about-photo" data-reveal hidden></figure>
         <ul class="about-facts" data-reveal>
           <li><span class="mono">University</span><strong>Tahri Mohamed University of Béchar</strong></li>
@@ -1226,9 +1251,6 @@
           <p class="sec-label">04 <span>— Projects</span></p>
           <h2 class="title"><span class="line"><span class="line-inner">Selected</span></span> <span class="line"><span class="line-inner">Work</span></span></h2>
           <p class="lead" data-reveal>Short case studies: the problem, what I built, the tech, and what I learned along the way.</p>
-          <p class="work-hint mono" aria-hidden="true">Keep scrolling
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
-          </p>
         </div>
 
         <!--
@@ -1504,8 +1526,8 @@
   /* =======================================================================
      YOUR LINKS — fill these in once. Empty string = the button is hidden.
      ======================================================================= */
-  // Your portrait: set to 'photo.jpg' after adding the file next to index.html ('' = no photo)
-  const PHOTO = '';
+  // Your portrait, drawn with dots ('' = no portrait)
+  const PORTRAIT = 'portrait-dots.webp';
 
   const LINKS = {
     github: '',   // e.g. 'https://github.com/your-username'
@@ -1518,8 +1540,8 @@
      Leave github / demo empty ('') to hide that button.
      Optional: image (a file next to index.html) + imageAlt replace the
      placeholder art with a real screenshot.
-     With 4 or more projects, desktop switches to the pinned horizontal scroll;
-     with fewer, the cards show as a 2-column grid.
+     On desktop the cards form a curved carousel (drag, arrows or click a side
+     card); on phones, and with reduced motion, they show as a plain list.
      ======================================================================= */
   const PROJECTS = [
     {
@@ -1710,21 +1732,6 @@
     });
 
     /* =====================================================================
-       PHOTO — only requested when PHOTO is set (no 404 while it's missing)
-       ===================================================================== */
-    const photoSlot = $('.about-photo');
-    if (photoSlot) {
-      if (PHOTO) {
-        const img = new Image(800, 1000);
-        img.src = PHOTO; img.alt = 'Portrait of Yasser Merabti'; img.decoding = 'async';
-        photoSlot.appendChild(img);
-        photoSlot.hidden = false;
-      } else {
-        photoSlot.remove();
-      }
-    }
-
-    /* =====================================================================
        PROJECTS (rendered from the PROJECTS array)
        ===================================================================== */
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1799,9 +1806,8 @@
 
     const cardsHost = $('#work-cards');
     if (cardsHost) {
-      cardsHost.innerHTML = PROJECTS.map(projectCard).join('') + statsCard() + githubCard();
-      // Horizontal pinned scroll only with 4+ projects
-      $('.work').classList.toggle('work--scroll', PROJECTS.length >= 4);
+      cardsHost.innerHTML = [...PROJECTS.map(projectCard), statsCard(), githubCard()]
+        .filter(Boolean).map((html) => `<div class="slide">${html}</div>`).join('');
     }
 
     /* =====================================================================
@@ -1840,6 +1846,157 @@
       let prev = performance.now();
       const loop = (now) => { runTicks(clamp((now - prev) / 16.667, 0.1, 3)); prev = now; requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
+    }
+
+    /* =====================================================================
+       PROJECT CAROUSEL (desktop): one card in the centre, curved cards on the
+       sides. Drag, swipe sideways, use the arrows / arrow keys, or click a side
+       card. It loops. Phones and reduced motion keep the plain list.
+       ===================================================================== */
+    let stopCarousel = () => {};
+    if (cardsHost && MOTION) {
+      const work = $('.work');
+      const slides = $$('.slide', cardsHost);
+      const n = slides.length;
+      const live = $('#live');
+      const wide = window.matchMedia('(min-width: 900px)');
+      const state = { pos: 0 };
+      let on = false, width = 0, current = -1, drag = null, dragged = false;
+      const mod = (v, m) => ((v % m) + m) % m;
+
+      const bar = document.createElement('div');
+      bar.className = 'work-nav';
+      bar.innerHTML = `
+        <p class="mono" aria-hidden="true">Drag to explore</p>
+        <div class="work-nav-mid">
+          <button type="button" class="icon-btn" aria-label="Previous project">${ARROW}</button>
+          <div class="work-bars" aria-hidden="true">${slides.map(() => '<i></i>').join('')}</div>
+          <button type="button" class="icon-btn" aria-label="Next project">${ARROW}</button>
+        </div>
+        <p class="work-count mono" aria-hidden="true"></p>`;
+      cardsHost.after(bar);
+
+      const layout = () => {
+        if (!on) return;
+        slides.forEach((slide, i) => {
+          const d = mod(i - state.pos + n / 2, n) - n / 2; // shortest way round
+          const a = Math.abs(d), side = Math.sign(d), k = Math.min(a, 1);
+          const x = side * (k * width * 0.95 + Math.max(a - 1, 0) * width * 0.8);
+          slide.style.visibility = a > 1.95 ? 'hidden' : '';
+          slide.style.zIndex = String(10 - Math.round(a * 2));
+          slide.style.transform = `translate3d(${x.toFixed(1)}px,0,0) perspective(1500px) rotateY(${(-side * k * 34).toFixed(2)}deg) scale(${(1 - k * 0.07).toFixed(3)})`;
+          slide.style.setProperty('--shade', (k * 0.42).toFixed(3));
+          // Bend the top and bottom edges, like a panel on the inside of a cylinder
+          if (k < 0.01) slide.style.clipPath = 'none';
+          else {
+            const bend = (u) => 4 * u * (1 - u) * 6 * k, top = [], bottom = [];
+            for (let s = 0; s <= 14; s++) {
+              const u = s / 14, b = bend(u);
+              top.push(`${(u * 100).toFixed(1)}% ${b.toFixed(2)}%`);
+              bottom.unshift(`${(u * 100).toFixed(1)}% ${(100 - b).toFixed(2)}%`);
+            }
+            slide.style.clipPath = `polygon(${top.concat(bottom).join(',')})`;
+          }
+        });
+        const idx = mod(Math.round(state.pos), n);
+        if (idx === current) return;
+        const first = current === -1;
+        current = idx;
+        slides.forEach((s, i) => { s.inert = i !== idx; }); // side cards: not focusable, clicks reach the host
+        $$('.work-bars i', bar).forEach((b, i) => b.classList.toggle('is-on', i === idx));
+        $('.work-count', bar).textContent = `${String(idx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+        const h = $('h3', slides[idx]);
+        if (!first && live && h) live.textContent = `${idx + 1} of ${n}: ${h.textContent}`;
+      };
+      let target = 0; // where it is heading, so quick repeated presses add up
+      const goTo = (to) => gsap.to(state, { pos: (target = to), duration: 0.85, ease: 'power3.out', overwrite: true, onUpdate: layout });
+      const step = (dir) => goTo(target + dir);
+
+      const [prev, next] = $$('.icon-btn', bar);
+      prev.addEventListener('click', () => step(-1));
+      next.addEventListener('click', () => step(1));
+      work.addEventListener('keydown', (e) => {
+        if (!on || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+        e.preventDefault();
+        step(e.key === 'ArrowLeft' ? -1 : 1);
+      });
+
+      cardsHost.addEventListener('dragstart', (e) => e.preventDefault());
+      cardsHost.addEventListener('pointerdown', (e) => {
+        if (!on || e.button !== 0) return;
+        dragged = false;
+        drag = { id: e.pointerId, x: e.clientX, from: state.pos, lastX: e.clientX, lastT: e.timeStamp, v: 0, moving: false };
+      });
+      cardsHost.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x;
+        if (!drag.moving) {
+          if (Math.abs(dx) < 6) return;
+          drag.moving = dragged = true;
+          drag.from = state.pos;
+          gsap.killTweensOf(state);
+          cardsHost.setPointerCapture(e.pointerId);
+        }
+        const dt = Math.max(e.timeStamp - drag.lastT, 1);
+        drag.v = lerp(drag.v, (e.clientX - drag.lastX) / dt, 0.4); // px per ms
+        drag.lastX = e.clientX; drag.lastT = e.timeStamp;
+        state.pos = drag.from - dx / (width * 0.95);
+        layout();
+      });
+      const release = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = drag;
+        drag = null;
+        if (!d.moving) return;
+        const flick = clamp(-d.v * 0.45, -1, 1); // a quick flick reaches the next card
+        goTo(clamp(Math.round(state.pos + flick), Math.round(d.from) - 2, Math.round(d.from) + 2));
+      };
+      cardsHost.addEventListener('pointerup', release);
+      cardsHost.addEventListener('pointercancel', release);
+      cardsHost.addEventListener('click', (e) => {
+        if (!on) return;
+        if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); return; } // a drag is not a click
+        const r = cardsHost.getBoundingClientRect();
+        const off = e.clientX - (r.left + r.width / 2);
+        if (Math.abs(off) > width / 2) step(Math.sign(off));
+      }, true);
+
+      // Sideways trackpad swipe: one card per gesture; vertical scrolling is untouched
+      let wheelLock = 0;
+      cardsHost.addEventListener('wheel', (e) => {
+        if (!on || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        const now = performance.now();
+        if (Math.abs(e.deltaX) > 12 && now > wheelLock) { step(Math.sign(e.deltaX)); wheelLock = now + 650; }
+      }, { passive: false });
+
+      // Re-measuring the pinned panels moves them in the page, which drops keyboard focus: put it back
+      let focused = null;
+      ScrollTrigger.addEventListener('refreshInit', () => { focused = document.activeElement; });
+      ScrollTrigger.addEventListener('refresh', () => {
+        if (focused && focused !== document.body && focused !== document.activeElement && focused.isConnected) focused.focus({ preventScroll: true });
+        focused = null;
+      });
+
+      const start = () => {
+        on = true; current = -1;
+        work.classList.add('work--carousel');
+        cardsHost.dataset.cursor = 'Drag';
+        $$('.card-media', cardsHost).forEach((m) => { m.dataset.cursor = 'Drag'; });
+        width = slides[0].offsetWidth;
+        layout();
+      };
+      stopCarousel = () => {
+        on = false; drag = null;
+        gsap.killTweensOf(state);
+        work.classList.remove('work--carousel');
+        delete cardsHost.dataset.cursor;
+        slides.forEach((s) => { s.removeAttribute('style'); s.inert = false; });
+      };
+      const sync = () => (wide.matches ? start() : stopCarousel());
+      sync();
+      wide.addEventListener('change', sync);
+      window.addEventListener('resize', () => { if (on) { width = slides[0].offsetWidth; layout(); } });
     }
 
     /* =====================================================================
@@ -2105,7 +2262,7 @@
       const el = target && target.closest ? target : null;
       const labelled = el ? el.closest('[data-cursor]') : null;
       const inCardBody = !!(el && el.closest('.card-body'));
-      const labelTarget = inCardBody && labelled && labelled.classList.contains('card-media') ? null : labelled;
+      const labelTarget = inCardBody && labelled && labelled.matches('.card-media, .work-cards') ? null : labelled;
       hoverInteractive = !!(el && el.closest(INTERACTIVE));
       cursor.classList.toggle('is-hover', hoverInteractive);
       setCursorLabel(labelTarget ? labelTarget.dataset.cursor : '');
@@ -2264,6 +2421,242 @@
     }
 
     /* =====================================================================
+       DOT FIELDS — shared by the portrait and the "Let's talk" title.
+       Every dot has a home; the pointer pushes it, a spring brings it back.
+       Drawn only while on screen and still moving.
+       ===================================================================== */
+    const touch = { x: 0, y: 0, on: false };
+    if (MOTION) {
+      const track = (e) => { const t = e.touches[0]; touch.x = t.clientX; touch.y = t.clientY; touch.on = true; };
+      window.addEventListener('touchstart', track, { passive: true });
+      window.addEventListener('touchmove', track, { passive: true });
+      window.addEventListener('touchend', () => { touch.on = false; }, { passive: true });
+      window.addEventListener('touchcancel', () => { touch.on = false; }, { passive: true });
+    }
+
+    /* opts: radius, spring, damping, push (away from the pointer), drag (along its movement),
+       paint(ctx, field), ready() */
+    function dotField(canvas, opts) {
+      const ctx = canvas.getContext('2d');
+      const f = { n: 0, w: 0, h: 0, released: false };
+      let seen = false, awake = false, px = 0, py = 0, had = false, sweep = -1, idle = 0;
+
+      f.resize = (w, h) => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        f.w = w; f.h = h;
+        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      f.load = (homes, from) => { // homes: [x, y, x, y…]; from(i) = starting offset
+        const n = f.n = homes.length / 2;
+        f.hx = new Float32Array(n); f.hy = new Float32Array(n);
+        f.x = new Float32Array(n); f.y = new Float32Array(n);
+        f.vx = new Float32Array(n); f.vy = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          f.hx[i] = homes[i * 2]; f.hy[i] = homes[i * 2 + 1];
+          const o = f.released || !from ? null : from(i);
+          f.x[i] = o ? o[0] : f.hx[i]; f.y[i] = o ? o[1] : f.hy[i];
+        }
+        awake = true;
+      };
+      f.draw = () => { ctx.clearRect(0, 0, f.w, f.h); opts.paint(ctx, f); };
+      f.wave = () => { sweep = 0; };
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => { seen = e.isIntersecting; awake = awake || seen; had = false; }, { threshold: 0.15 }).observe(canvas);
+      } else seen = true;
+
+      f.tick = (dt) => {
+        if (!seen || !f.n) return;
+        if (!f.released) {
+          if (opts.ready && !opts.ready()) return;
+          f.released = true;
+          if (opts.onRelease) opts.onRelease(f);
+        }
+        const r = canvas.getBoundingClientRect();
+        const s = r.width / f.w || 1; // panels scale down while the next one covers them
+        let mx = 0, my = 0, active = false;
+        if (sweep >= 0) { // automatic ripple
+          sweep += dt / 75;
+          if (sweep > 1) sweep = -1;
+          else { mx = f.w * (sweep * 1.2 - 0.1); my = f.h * (0.5 + 0.22 * Math.sin(sweep * 9)); active = true; }
+        }
+        if (!active) {
+          const p = touch.on ? touch : (mouse.seen && mouse.inside && FINE_MQ.matches ? mouse : null);
+          if (p) {
+            mx = (p.x - r.left) / s; my = (p.y - r.top) / s;
+            const m = opts.radius;
+            active = mx > -m && my > -m && mx < f.w + m && my < f.h + m;
+          }
+        }
+        // Touch screens have no hover: ripple by itself now and then
+        if (!FINE_MQ.matches && opts.autoWave) { idle += dt; if (idle > 330) { idle = 0; f.wave(); } }
+        const dxm = active && had ? clamp(mx - px, -60, 60) : 0;
+        const dym = active && had ? clamp(my - py, -60, 60) : 0;
+        px = mx; py = my; had = active;
+        if (!active && !awake) return;
+
+        const R = opts.radius, R2 = R * R, K = opts.spring * dt, D = Math.pow(opts.damping, dt);
+        const { x, y, vx, vy, hx, hy, n } = f;
+        let moving = 0;
+        for (let i = 0; i < n; i++) {
+          if (active) {
+            const ax = x[i] - mx, ay = y[i] - my, d2 = ax * ax + ay * ay;
+            if (d2 < R2) {
+              const d = Math.sqrt(d2) || 1, t = 1 - d / R, q = t * t * dt;
+              vx[i] += (ax / d) * opts.push * q + dxm * opts.drag * q;
+              vy[i] += (ay / d) * opts.push * q + dym * opts.drag * q;
+              if (opts.jitter) { vx[i] += (Math.random() - 0.5) * opts.jitter * t; vy[i] += (Math.random() - 0.5) * opts.jitter * t; }
+            }
+          }
+          const ex = hx[i] - x[i], ey = hy[i] - y[i];
+          vx[i] = (vx[i] + ex * K) * D; vy[i] = (vy[i] + ey * K) * D;
+          x[i] += vx[i] * dt; y[i] += vy[i] * dt;
+          moving = Math.max(moving, Math.abs(ex) + Math.abs(ey) + Math.abs(vx[i]) + Math.abs(vy[i]));
+        }
+        awake = moving > 0.15;
+        if (!awake) { x.set(hx); y.set(hy); vx.fill(0); vy.fill(0); }
+        f.draw();
+      };
+      return f;
+    }
+
+    /* ---- PORTRAIT: dots gather into your face, scatter under the pointer ---- */
+    const photoSlot = $('.about-photo');
+    if (photoSlot && PORTRAIT) {
+      const COLS = 144, ROWS = 180, LEVELS = 7;
+      photoSlot.classList.add('about-photo--dots');
+      photoSlot.setAttribute('role', 'img');
+      photoSlot.setAttribute('aria-label', 'Portrait of Yasser Merabti, drawn with dots');
+      photoSlot.hidden = false;
+      const img = new Image(COLS, ROWS);
+      img.onload = () => {
+        let px;
+        try {
+          const c = document.createElement('canvas');
+          c.width = COLS; c.height = ROWS;
+          const cx = c.getContext('2d', { willReadFrequently: true });
+          cx.drawImage(img, 0, 0);
+          px = cx.getImageData(0, 0, COLS, ROWS).data;
+        } catch (e) { img.alt = ''; photoSlot.appendChild(img); return; } // opened as a local file: plain picture
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('aria-hidden', 'true');
+        photoSlot.appendChild(canvas);
+        const cells = []; // [col, row, light 0..1], sorted by light so each shade is painted in one go
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+          const l = px[(r * COLS + c) * 4] / 255;
+          if (l < 0.12) continue;
+          const fade = clamp((r / ROWS - 0.8) / 0.2, 0, 1); // the shoulders crumble away at the bottom
+          if (Math.random() < fade * 0.92) continue;
+          const loose = fade * 5;
+          cells.push([c + (r % 2 ? 0.5 : 0) + (Math.random() - 0.5) * loose, r + Math.random() * loose * 0.6, l]);
+        }
+        cells.sort((a, b) => a[2] - b[2]);
+        let unit = 1;
+        const field = dotField(canvas, {
+          radius: 66, spring: 0.03, damping: 0.86, push: 0.55, drag: 0.05, jitter: 6,
+          ready: () => !heroCovering,
+          paint: (ctx, f) => {
+            const lime = [];
+            let level = -1, size = 1;
+            for (let i = 0; i < f.n; i++) {
+              const l = cells[i][2], lv = Math.min(LEVELS - 1, Math.floor(l * LEVELS));
+              if (lv !== level) {
+                level = lv;
+                const t = (lv + 0.5) / LEVELS;
+                ctx.fillStyle = `rgba(236,238,230,${(0.28 + 0.72 * t).toFixed(2)})`;
+                size = unit * (0.42 + 0.5 * t);
+              }
+              if (f.released && Math.abs(f.x[i] - f.hx[i]) + Math.abs(f.y[i] - f.hy[i]) > unit * 3.5 && i % 3 === 0) { lime.push(i); continue; }
+              ctx.fillRect(f.x[i], f.y[i], size, size);
+            }
+            ctx.fillStyle = '#D4FF3A';
+            size = unit * 0.8;
+            for (const i of lime) ctx.fillRect(f.x[i], f.y[i], size, size);
+          }
+        });
+        const build = () => {
+          const w = photoSlot.clientWidth, h = photoSlot.clientHeight;
+          if (!w || !h) return;
+          unit = w / COLS;
+          field.resize(w, h);
+          const homes = [];
+          cells.forEach(([c, r]) => homes.push(c * unit, r * unit));
+          field.load(homes, MOTION ? () => { // start as a loose cloud
+            const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * w * 0.42;
+            return [w / 2 + Math.cos(a) * d, h * 0.45 + Math.sin(a) * d];
+          } : null);
+          field.draw();
+        };
+        build();
+        window.addEventListener('resize', build);
+        if (MOTION) addTick(field.tick);
+      };
+      img.onerror = () => photoSlot.remove();
+      img.src = PORTRAIT;
+    } else if (photoSlot) photoSlot.remove();
+
+    /* ---- "LET'S TALK": the title becomes dots that ripple like liquid ---- */
+    const talk = $('.contact .title');
+    if (talk && MOTION) {
+      fontsReady().then(() => {
+        const PAD = 70; // room for dots pushed outside the letters
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('aria-hidden', 'true');
+        let size = 3;
+        const opts = {
+          radius: 125, spring: 0.02, damping: 0.91, push: 0.9, drag: 0.42, autoWave: true,
+          onRelease: (f) => setTimeout(f.wave, 900),
+          paint: (ctx, f) => {
+            const hot = [];
+            ctx.fillStyle = 'rgba(236,238,230,.6)';
+            for (let i = 0; i < f.n; i++) {
+              if (Math.abs(f.x[i] - f.hx[i]) + Math.abs(f.y[i] - f.hy[i]) > 2.5) { hot.push(i); continue; }
+              ctx.fillRect(f.x[i], f.y[i], size, size);
+            }
+            ctx.fillStyle = '#ECEEE6'; // moving dots light up
+            const big = size * 1.25;
+            for (const i of hot) ctx.fillRect(f.x[i], f.y[i], big, big);
+          }
+        };
+        const field = dotField(canvas, opts);
+        const build = () => {
+          const cs = getComputedStyle(talk), fs = parseFloat(cs.fontSize);
+          const w = talk.offsetWidth + PAD * 2, h = talk.offsetHeight + PAD * 2;
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const cx = c.getContext('2d', { willReadFrequently: true });
+          cx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+          if ('letterSpacing' in cx) cx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+          cx.textBaseline = 'alphabetic';
+          $$('.line-inner', talk).forEach((line) => {
+            const m = cx.measureText('H');
+            const up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent;
+            // same baseline the browser uses: the font box is centred in the line box
+            cx.fillText(line.textContent.toUpperCase(), PAD + line.offsetLeft, PAD + line.offsetTop + (line.offsetHeight - (up + down)) / 2 + up);
+          });
+          const data = cx.getImageData(0, 0, w, h).data;
+          const gap = clamp(fs / 36, 2.4, 5.4), homes = [];
+          size = gap * 0.68;
+          opts.radius = clamp(fs * 0.42, 30, 125); // ripple size follows the letters
+          opts.drag = fs < 140 ? 0.2 : 0.42;
+          for (let y = 0; y < h; y += gap) for (let x = 0; x < w; x += gap) {
+            if (data[(Math.floor(y) * w + Math.floor(x)) * 4 + 3] > 120) homes.push(x, y);
+          }
+          canvas.style.cssText = `left:${-PAD}px;top:${-PAD}px;width:${w}px;height:${h}px`;
+          field.resize(w, h);
+          field.load(homes, (i) => [homes[i * 2] + (Math.random() - 0.5) * 260, homes[i * 2 + 1] + 60 + Math.random() * 160]);
+        };
+        talk.classList.add('is-dots'); // positions the title before measuring
+        talk.appendChild(canvas);
+        build();
+        let t = 0;
+        window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(build, 150); });
+        addTick(field.tick);
+      }).catch(() => talk.classList.remove('is-dots'));
+    }
+
+    /* =====================================================================
        MAGNETIC BUTTONS
        The pull is applied to a .mag wrapper, so it never fights the button's
        own hover styles or GSAP reveals on the button.
@@ -2362,27 +2755,28 @@
       return new Promise((resolve) => {
         const loader = $('.loader');
         const wipeLayer = $('.loader-wipe');
-        const countEl = $('.loader-count span');
-        const bar = $('.loader-bar i');
-
-        const counter = { v: 0 };
-        const count = gsap.to(counter, {
-          v: 100, duration: 0.5, ease: 'power2.inOut',
-          onUpdate: () => {
-            countEl.textContent = String(Math.round(counter.v)).padStart(3, '0');
-            bar.style.transform = `scaleX(${counter.v / 100})`;
-          }
+        const strokes = $$('.loader-sig path');
+        // Pen speed: long strokes take longer; the last one is the underline
+        const lengths = strokes.map((p) => p.getTotalLength());
+        const total = lengths.reduce((a, b) => a + b, 0);
+        const write = gsap.timeline();
+        strokes.forEach((p, i) => {
+          write.set(p, { opacity: 1 }).fromTo(p, { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: Math.max(0.05, 1.7 * lengths[i] / total), ease: i < 2 ? 'sine.inOut' : 'power2.out' });
         });
+        // Click, tap or press a key to skip ahead
+        const skip = () => write.timeScale(8);
+        window.addEventListener('pointerdown', skip, { once: true });
+        window.addEventListener('keydown', skip, { once: true });
 
-        // Total budget: ~1.2s (0.5s count + ~0.65s exit). Fonts get at most 0.15s extra.
-        const fontsQuick = Promise.race([fontsReady(), new Promise((r) => setTimeout(r, 650))]);
-        Promise.all([count.then(), fontsQuick]).then(() => {
+        write.then(() => {
+          window.removeEventListener('pointerdown', skip);
+          window.removeEventListener('keydown', skip);
           gsap.timeline({ onComplete: () => { loader.remove(); wipeLayer.remove(); } })
-            .to(countEl, { yPercent: -100, duration: 0.3, ease: 'power3.in' })
-            .to('.loader-word, .loader-row, .loader-bar', { opacity: 0, y: -20, duration: 0.25, ease: 'power3.in' }, '<')
-            .to(loader, { yPercent: -100, duration: 0.55, ease: 'expo.inOut' }, 0.05)
-            .to(wipeLayer, { yPercent: -100, duration: 0.55, ease: 'expo.inOut' }, 0.1)
-            .add(resolve, 0.35);
+            .to('.loader-sig, .loader-row', { opacity: 0, y: -20, duration: 0.25, ease: 'power3.in' }, 0.12)
+            .to(loader, { yPercent: -100, duration: 0.55, ease: 'expo.inOut' }, 0.2)
+            .to(wipeLayer, { yPercent: -100, duration: 0.55, ease: 'expo.inOut' }, 0.25)
+            .add(resolve, 0.5);
         });
       });
     }
@@ -2455,25 +2849,6 @@
         panels.forEach((panel, i) => {
           const next = panels[i + 1];
 
-          // Projects in horizontal mode (4+ projects, desktop): its own pin
-          if (desktop && panel.classList.contains('work--scroll')) {
-            const track = $('.work-track', panel);
-            const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-            gsap.to(track, {
-              x: () => -getDistance(),
-              ease: 'none',
-              scrollTrigger: {
-                trigger: panel,
-                pin: true,
-                scrub: 1,
-                start: 'top top',
-                end: () => '+=' + getDistance(),
-                invalidateOnRefresh: true,
-                anticipatePin: 1
-              }
-            });
-            return;
-          }
           if (!next) return;
 
           const inner = panel.querySelector(':scope > .panel-inner');
@@ -2601,6 +2976,7 @@
         console.error(err);
         ScrollTrigger.getAll().forEach((t) => t.kill(true));
         root.classList.remove('js');
+        stopCarousel();
         gsap.set('.char, .line-inner, [data-reveal], [data-hero-fade], .chip, .word, .nav, .work-track, .lang-bar i, .hero-name, .hero, .hero-top, .hero-bottom, .panel-inner, .panel-shade', { clearProps: 'all' });
         heroReady = true;
         if (lenis) lenis.start();
