@@ -1211,6 +1211,7 @@
         <div class="work-cards" id="work-cards">
           <noscript>
             <ul class="noscript-projects">
+              <li><strong>Electric Scooter Online Store (concept)</strong> — Web Development, E-commerce</li>
               <li><strong>Code Quality Analysis with SonarQube</strong> — Software Quality &amp; Security</li>
               <li><strong>Personal Developer Portfolio</strong> — Web Development</li>
               <li><strong>Problem Solving</strong> — Algorithms in Python, C++ and Java</li>
@@ -1497,6 +1498,20 @@
      with fewer, the cards show as a 2-column grid.
      ======================================================================= */
   const PROJECTS = [
+    {
+      title: 'Electric Scooter Online Store (concept)',
+      category: 'Web Development · E-commerce',
+      problem: 'Will this part fit my scooter, is it in stock, and what does delivery cost? I built a concept store, with sample products, to answer that online.',
+      built: 'An Arabic (right-to-left) and French store: part finder by model, repair requests, and cash on delivery to 69 wilayas and 1,541 communes. The admin panel runs orders, stock, CSV import and Telegram alerts. Lighthouse mobile: 95+ performance once warm, 100 for the rest.',
+      tech: ['Next.js 16', 'TypeScript', 'Supabase', 'Tailwind'],
+      learned: 'Never trusting the browser: one Postgres transaction recomputes prices and reserves stock, and row-level security enforces staff roles.',
+      github: '', // private repo
+      demo: '',
+      initials: 'ES',
+      snippet: 'select place_order(cart)  -- prices come from the database',
+      image: 'scooter-store.webp',
+      imageAlt: 'Electric scooter store: the French catalogue on desktop beside the Arabic right-to-left version on a phone'
+    },
     {
       title: 'JavaCraft 3D',
       category: 'Game dev · Java',
